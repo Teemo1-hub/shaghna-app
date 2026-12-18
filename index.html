@@ -127,7 +127,7 @@ footer a{color:#a78bfa;text-decoration:none;display:inline-flex;align-items:cent
 </div>
 
 <script>
-var DATA_VERSION = "20261218-0249";
+var DATA_VERSION = "20261218-0251";
 const statusLabel = {
     active: 'شغال عليه',
     you: 'مستني ردك',
@@ -729,8 +729,17 @@ function refresh() {
 
 renderAll();
 if ('serviceWorker' in navigator) {
+  var hadController = !!navigator.serviceWorker.controller;
+  var reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      reg.update().catch(function () {});
+    }).catch(function () {});
     setTimeout(refresh, 500);
   });
   document.addEventListener('visibilitychange', function () {
