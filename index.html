@@ -35,10 +35,10 @@ h1{margin:0;font-size:24px;font-weight:900;letter-spacing:-.01em}
 .chip{padding:9px 13px;border-radius:999px;border:1px solid #2e2836;background:transparent;color:#cfc8d8;font-family:inherit;font-size:13px;line-height:1;min-height:36px}
 .chip[aria-pressed="true"]{background:#241f2b;border-color:#4a3f58;color:#fff;font-weight:700}
 main{padding:4px 16px 8px}
-.item{padding:15px 0;border-bottom:1px solid #241f2b;cursor:pointer;display:block;width:100%;text-align:right;background:none;border-left:none;border-right:none;border-top:none;color:inherit;font-family:inherit}
-.item:last-child{border-bottom:none}
+.item{padding:15px 0;border-bottom:1px solid #241f2b;cursor:pointer}
 .item:active{background:#1b1622}
-.top{display:flex;align-items:center;gap:9px}
+.item:last-child{border-bottom:none}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .num{font-size:11px;color:#8d8598;font-variant-numeric:tabular-nums}
 .status{font-size:11px;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid #3a3344;color:#cfc8d8}
 .status.is-active{color:#fff;border-color:#8b5cf6}
@@ -46,21 +46,41 @@ main{padding:4px 16px 8px}
 .status.is-outside{color:#cfc8d8}
 .status.is-parked{color:#7d7688;border-color:#2e2836}
 .status.is-done{color:#73a89a;border-color:#73a89a}
-.donetag{margin-inline-start:auto;font-size:11px;line-height:1;padding:5px 9px;border-radius:999px;background:#8b5cf6;color:#fff}
+.mine{font-size:11px;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid #73a89a;color:#73a89a}
+.donetag{font-size:11px;line-height:1;padding:5px 9px;border-radius:999px;background:#8b5cf6;color:#fff}
+.editbtn{margin-inline-start:auto;width:44px;height:44px;border-radius:50%;border:1px solid #3a3344;background:transparent;color:#cfc8d8;display:flex;align-items:center;justify-content:center;padding:0}
+.editbtn:active{background:#241f2b}
 h2{margin:9px 0 0;font-size:15.5px;font-weight:700;line-height:1.5}
 p.detail{margin:4px 0 0;font-size:13px;color:#b7aec4;line-height:1.7}
-.item.doneitem h2{color:#e6e0ee}
 .empty{padding:44px 8px;color:#8d8598;font-size:14px;text-align:center;line-height:1.8}
-.note{margin:14px 0 0;font-size:12px;color:#8d8598}
+.addbtn{margin:18px 0 6px;width:100%;min-height:52px;border-radius:14px;border:1px dashed #4a3f58;background:transparent;color:#cfc8d8;font-family:inherit;font-size:15px;font-weight:700}
+.addbtn:active{background:#1b1622}
 footer{padding:22px 16px 44px;font-size:12px;color:#8d8598;border-top:1px solid #241f2b;margin-top:8px}
 footer a{color:#a78bfa;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sheetbox{width:100%;max-height:92vh;overflow:auto;background:#1a1520;border-top-left-radius:20px;border-top-right-radius:20px;padding:18px 16px calc(20px + env(safe-area-inset-bottom));border-top:1px solid #2e2836}
+.sheetbox h3{margin:0 0 14px;font-size:17px;font-weight:900}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:#8d8598;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;background:#141018;border:1px solid #3a3344;border-radius:12px;color:#fff;font-family:inherit;font-size:15px;padding:12px;line-height:1.6}
+.field textarea{min-height:96px;resize:vertical}
+.statgrid{display:flex;flex-wrap:wrap;gap:8px}
+.statgrid button{padding:11px 13px;border-radius:999px;border:1px solid #3a3344;background:transparent;color:#cfc8d8;font-family:inherit;font-size:13px;min-height:44px}
+.statgrid button[aria-pressed="true"]{background:#8b5cf6;border-color:#8b5cf6;color:#fff;font-weight:700}
+.actions{display:flex;gap:10px;margin-top:6px}
+.actions button{flex:1;min-height:52px;border-radius:14px;font-family:inherit;font-size:16px;font-weight:700;border:1px solid transparent}
+.save{background:#8b5cf6;color:#fff}
+.cancel{background:transparent;color:#cfc8d8;border-color:#3a3344}
+.quiet{width:100%;margin-top:14px;min-height:44px;background:none;border:none;color:#8d8598;font-family:inherit;font-size:13px;text-decoration:underline}
+.err{color:#ed313e;font-size:13px;margin:0 0 10px;min-height:18px}
 </style>
 </head>
 <body>
 <div class="bar">
 <header>
   <div class="hrow"><h1>شغلنا</h1><span class="date">آخر تحديث: 18 ديسمبر 2026</span></div>
-  <p class="hint" id="hint">دوس على أي بند خلصته، وهيروح لوحده لصفحة «خلصوا».</p>
+  <p class="hint" id="hint"></p>
 </header>
 <div class="tabs" role="group" aria-label="الصفحات">
   <button class="tab" type="button" data-view="open" aria-pressed="true">الشغل <span class="n" id="n-open"></span></button>
@@ -72,8 +92,37 @@ footer a{color:#a78bfa;text-decoration:none;display:inline-flex;align-items:cent
 <footer>
   <a href="https://files.instinct.com/fwq1tc7bpajq" rel="noopener">الصفحة الكاملة بالتفاصيل (محتاجة نت)</a>
 </footer>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheetbox">
+    <h3 id="sheetTitle">تعديل البند</h3>
+    <p class="err" id="fErr"></p>
+    <div class="field" id="secField" hidden>
+      <label for="fSection">القسم</label>
+      <select id="fSection"></select>
+    </div>
+    <div class="field">
+      <label>الحالة</label>
+      <div class="statgrid" id="fStatus"></div>
+    </div>
+    <div class="field">
+      <label for="fName">الاسم</label>
+      <input id="fName" type="text" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="fDetail">التفاصيل</label>
+      <textarea id="fDetail"></textarea>
+    </div>
+    <div class="actions">
+      <button class="save" id="fSave" type="button">حفظ</button>
+      <button class="cancel" id="fCancel" type="button">إلغاء</button>
+    </div>
+    <button class="quiet" id="fExtra" type="button" hidden></button>
+  </div>
+</div>
+
 <script>
-var DATA_VERSION = "20261218-0242";
+var DATA_VERSION = "20261218-0244";
 const statusLabel = {
     active: 'شغال عليه',
     you: 'مستني ردك',
@@ -352,7 +401,10 @@ const sections = [
 ];
 var LS_DATA = 'shaghnaapp.data.v1';
 var LS_DONE = 'shaghnaapp.done.v1';
+var LS_EDITS = 'shaghnaapp.edits.v1';
+var LS_ADDED = 'shaghnaapp.added.v1';
 var OLD_DONE = 'shaghna.done.v1';
+
 function readJSON(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
@@ -364,6 +416,10 @@ var doneList = readJSON(LS_DONE);
 if (!doneList) { doneList = readJSON(OLD_DONE) || []; writeJSON(LS_DONE, doneList); }
 if (!Array.isArray(doneList)) doneList = [];
 
+var edits = readJSON(LS_EDITS) || {};
+var added = readJSON(LS_ADDED) || [];
+if (!Array.isArray(added)) added = [];
+
 var view = 'open';
 var current = 'all';
 var filters = [
@@ -374,10 +430,38 @@ var filters = [
   { key: 'parked', label: 'واقف', match: ['parked'] },
   { key: 'done', label: 'خلص', match: ['done'] }
 ];
+var statusOrder = ['active', 'you', 'approve', 'outside', 'parked', 'done'];
+
+function applyEdit(item) {
+  var e = edits[item.id];
+  if (!e) return { id: item.id, name: item.name, detail: item.detail, status: item.status };
+  return {
+    id: item.id,
+    name: (e.name != null && e.name !== '') ? e.name : item.name,
+    detail: (e.detail != null) ? e.detail : item.detail,
+    status: e.status || item.status,
+    edited: true
+  };
+}
+
+function mergedSections() {
+  var secs = data.sections.map(function (s) {
+    return { label: s.label, items: s.items.map(applyEdit) };
+  });
+  added.forEach(function (a) {
+    var target = null;
+    for (var i = 0; i < secs.length; i++) { if (secs[i].label === a.section) { target = secs[i]; } }
+    if (!target && secs.length) target = secs[0];
+    if (target) {
+      target.items.push({ id: a.id, name: a.name, detail: a.detail, status: a.status, added: true });
+    }
+  });
+  return secs;
+}
 
 function allItems() {
   var out = [];
-  data.sections.forEach(function (s) { s.items.forEach(function (i) { out.push(i); }); });
+  mergedSections().forEach(function (s) { s.items.forEach(function (i) { out.push(i); }); });
   return out;
 }
 function isDone(id) { return doneList.indexOf(id) > -1; }
@@ -399,7 +483,7 @@ function renderTabs() {
     };
   });
   document.getElementById('hint').textContent = view === 'open'
-    ? 'دوس على أي بند خلصته، وهيروح لوحده لصفحة «خلصوا».'
+    ? 'دوس على أي بند خلصته، وهيروح لوحده لصفحة «خلصوا». وللتعديل دوس على القلم.'
     : 'كل اللي خلصتوه. دوس على أي بند يرجعه تاني للشغل.';
 }
 
@@ -421,26 +505,45 @@ function renderChips() {
   });
 }
 
+var PENCIL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.83 2.83 0 0 0-4-4L4 16v4z"></path></svg>';
+
 function card(item, items, inDoneView) {
-  var el = document.createElement('button');
-  el.className = 'item' + (inDoneView ? ' doneitem' : '');
-  el.type = 'button';
+  var el = document.createElement('div');
+  el.className = 'item';
+  el.setAttribute('role', 'button');
+  el.tabIndex = 0;
   el.innerHTML = '<div class="top"><span class="num"></span><span class="status"></span></div><h2></h2><p class="detail"></p>';
+  var top = el.querySelector('.top');
   el.querySelector('.num').textContent = String(items.indexOf(item) + 1);
   var st = el.querySelector('.status');
   st.className = 'status is-' + item.status;
   st.textContent = statusLabel[item.status];
+  if (item.added) {
+    var m1 = document.createElement('span'); m1.className = 'mine'; m1.textContent = 'زوّدته'; top.appendChild(m1);
+  } else if (item.edited) {
+    var m2 = document.createElement('span'); m2.className = 'mine'; m2.textContent = 'معدّل'; top.appendChild(m2);
+  }
   if (inDoneView) {
     var tag = document.createElement('span');
     tag.className = 'donetag';
     tag.textContent = 'خلصته';
-    el.querySelector('.top').appendChild(tag);
+    top.appendChild(tag);
   }
+  var editBtn = document.createElement('button');
+  editBtn.className = 'editbtn';
+  editBtn.type = 'button';
+  editBtn.setAttribute('aria-label', 'عدّل البند');
+  editBtn.innerHTML = PENCIL;
+  editBtn.onclick = function (ev) { ev.stopPropagation(); openEditor(item); };
+  top.appendChild(editBtn);
   el.querySelector('h2').textContent = item.name;
   el.querySelector('.detail').textContent = item.detail;
   el.onclick = function () {
     if (inDoneView) { unmarkDone(item.id); } else { markDone(item.id); }
     renderTabs(); renderChips(); renderList();
+  };
+  el.onkeydown = function (ev) {
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); }
   };
   return el;
 }
@@ -464,10 +567,132 @@ function renderList() {
   shown = items.filter(function (i) { return !isDone(i.id) && matchesStatus(i, f); });
   if (!shown.length) {
     list.innerHTML = '<p class="empty">مفيش حاجة هنا دلوقتي.</p>';
-    return;
+  } else {
+    shown.forEach(function (item) { list.appendChild(card(item, items, false)); });
   }
-  shown.forEach(function (item) { list.appendChild(card(item, items, false)); });
+  var add = document.createElement('button');
+  add.className = 'addbtn';
+  add.type = 'button';
+  add.textContent = '+ بند جديد';
+  add.onclick = function () { openEditor(null); };
+  list.appendChild(add);
 }
+
+/* ---------- editor ---------- */
+var editing = null;      // item being edited, or null for a new item
+var pickedStatus = 'active';
+
+function fillSectionOptions() {
+  var sel = document.getElementById('fSection');
+  sel.innerHTML = '';
+  data.sections.forEach(function (s) {
+    var o = document.createElement('option');
+    o.value = s.label; o.textContent = s.label;
+    sel.appendChild(o);
+  });
+}
+
+function paintStatusChoices() {
+  var box = document.getElementById('fStatus');
+  box.innerHTML = '';
+  statusOrder.forEach(function (k) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = statusLabel[k];
+    b.setAttribute('aria-pressed', String(pickedStatus === k));
+    b.onclick = function () { pickedStatus = k; paintStatusChoices(); };
+    box.appendChild(b);
+  });
+}
+
+function openEditor(item) {
+  editing = item;
+  document.getElementById('fErr').textContent = '';
+  var isNew = !item;
+  document.getElementById('sheetTitle').textContent = isNew ? 'بند جديد' : 'تعديل البند';
+  document.getElementById('secField').hidden = !isNew;
+  if (isNew) {
+    fillSectionOptions();
+    var first = data.sections.length ? data.sections[0].label : '';
+    document.getElementById('fSection').value = first;
+    pickedStatus = 'active';
+    document.getElementById('fName').value = '';
+    document.getElementById('fDetail').value = '';
+  } else {
+    pickedStatus = item.status;
+    document.getElementById('fName').value = item.name;
+    document.getElementById('fDetail').value = item.detail;
+  }
+  paintStatusChoices();
+  var extra = document.getElementById('fExtra');
+  if (item && item.added) {
+    extra.hidden = false;
+    extra.textContent = 'امسح البند ده';
+    extra.onclick = function () {
+      added = added.filter(function (a) { return a.id !== item.id; });
+      writeJSON(LS_ADDED, added);
+      closeEditor();
+      renderAll();
+    };
+  } else if (item && edits[item.id]) {
+    extra.hidden = false;
+    extra.textContent = 'رجّع النص الأصلي';
+    extra.onclick = function () {
+      delete edits[item.id];
+      writeJSON(LS_EDITS, edits);
+      closeEditor();
+      renderAll();
+    };
+  } else {
+    extra.hidden = true;
+    extra.onclick = null;
+  }
+  document.getElementById('sheet').hidden = false;
+}
+
+function closeEditor() {
+  document.getElementById('sheet').hidden = true;
+  editing = null;
+}
+
+function saveEditor() {
+  var name = document.getElementById('fName').value.trim();
+  var detail = document.getElementById('fDetail').value.trim();
+  var err = document.getElementById('fErr');
+  if (!name) { err.textContent = 'اكتب اسم البند الأول.'; return; }
+  if (editing && editing.added) {
+    for (var i = 0; i < added.length; i++) {
+      if (added[i].id === editing.id) {
+        added[i].name = name; added[i].detail = detail; added[i].status = pickedStatus;
+        added[i].section = document.getElementById('fSection').value || added[i].section;
+      }
+    }
+    writeJSON(LS_ADDED, added);
+  } else if (editing) {
+    edits[editing.id] = { name: name, detail: detail, status: pickedStatus };
+    writeJSON(LS_EDITS, edits);
+  } else {
+    var section = document.getElementById('fSection').value || (data.sections[0] && data.sections[0].label) || 'شوت';
+    added.push({
+      id: 'local-' + Date.now(),
+      section: section,
+      name: name,
+      detail: detail,
+      status: pickedStatus
+    });
+    writeJSON(LS_ADDED, added);
+  }
+  closeEditor();
+  renderAll();
+}
+
+function renderAll() { renderTabs(); renderChips(); renderList(); }
+
+document.getElementById('fSave').onclick = saveEditor;
+document.getElementById('fCancel').onclick = closeEditor;
+document.getElementById('sheet').addEventListener('click', function (ev) {
+  if (ev.target && ev.target.id === 'sheet') closeEditor();
+});
 
 function refresh() {
   fetch('data.json?ts=' + Date.now(), { cache: 'no-store' })
@@ -477,14 +702,12 @@ function refresh() {
       if (j.version === data.version) return;
       data = { version: j.version, sections: j.sections };
       writeJSON(LS_DATA, data);
-      renderTabs(); renderChips(); renderList();
+      renderAll();
     })
     .catch(function () {});
 }
 
-renderTabs();
-renderChips();
-renderList();
+renderAll();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () {});
