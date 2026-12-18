@@ -55,6 +55,8 @@ p.detail{margin:4px 0 0;font-size:13px;color:#b7aec4;line-height:1.7}
 .empty{padding:44px 8px;color:#8d8598;font-size:14px;text-align:center;line-height:1.8}
 .addbtn{margin:18px 0 6px;width:100%;min-height:52px;border-radius:14px;border:1px dashed #4a3f58;background:transparent;color:#cfc8d8;font-family:inherit;font-size:15px;font-weight:700}
 .addbtn:active{background:#1b1622}
+.addbtn-top{margin:10px 16px 6px;width:calc(100% - 32px);border-style:solid;border-color:#3d3350;background:#1b1623;color:#e6e1ee}
+.addbtn-top.hidden{display:none}
 footer{padding:22px 16px 44px;font-size:12px;color:#8d8598;border-top:1px solid #241f2b;margin-top:8px}
 footer a{color:#a78bfa;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
@@ -89,6 +91,7 @@ footer a{color:#a78bfa;text-decoration:none;display:inline-flex;align-items:cent
   <button class="tab" type="button" data-view="done" aria-pressed="false">خلصوا <span class="n" id="n-done"></span></button>
 </div>
 <div class="chips" id="chips" role="group" aria-label="فلتر الحالة"></div>
+<button class="addbtn addbtn-top" id="addTop" type="button">+ بند جديد</button>
 </div>
 <main id="list"></main>
 <footer>
@@ -124,7 +127,7 @@ footer a{color:#a78bfa;text-decoration:none;display:inline-flex;align-items:cent
 </div>
 
 <script>
-var DATA_VERSION = "20261218-0248";
+var DATA_VERSION = "20261218-0249";
 const statusLabel = {
     active: 'شغال عليه',
     you: 'مستني ردك',
@@ -492,6 +495,8 @@ function renderTabs() {
 function renderChips() {
   var box = document.getElementById('chips');
   box.innerHTML = '';
+  var topAdd = document.getElementById('addTop');
+  if (topAdd) topAdd.classList.toggle('hidden', view !== 'open');
   if (view !== 'open') { box.classList.add('hidden'); return; }
   box.classList.remove('hidden');
   var items = allItems().filter(function (i) { return !isDone(i.id); });
@@ -716,6 +721,11 @@ function refresh() {
     })
     .catch(function () {});
 }
+
+(function () {
+  var topAdd = document.getElementById('addTop');
+  if (topAdd) topAdd.onclick = function () { openEditor(null); };
+})();
 
 renderAll();
 if ('serviceWorker' in navigator) {
